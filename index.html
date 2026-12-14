@@ -188,6 +188,13 @@ a.card:hover{box-shadow:0 16px 32px -12px rgba(47,111,222,.28)}
 .k .s{white-space:pre-line;-webkit-line-clamp:3;overflow-wrap:anywhere}
 .cp{margin-top:8px;font-size:12px;font-weight:700;color:#2f6fde}
 .k.ok{border-color:#1f8a4c}.k.ok .cp{color:#1f8a4c}
+.col{background:var(--bgc);border:1px solid var(--bd);border-top:4px solid var(--c)}
+.ch{padding:4px 6px 10px;margin-bottom:10px;border-bottom:1px solid var(--bd)}
+.ch h2{font-size:18px;font-weight:700;color:var(--c)}
+.k,.k.ok{border-top-width:1px;border-left:3px solid var(--c)}
+.k{border-top-color:#e6e8ec}
+.cp{color:var(--c)}
+.k.ok{border-color:#1f8a4c}
 @media(max-width:720px){.board{grid-auto-columns:86vw;padding:10px 12px 24px}}
 </style>
 </head>
@@ -321,10 +328,13 @@ async function enviar(body) {
 function render() {
   const q = limpa($("#q").value.trim());
   const cols = colVivas();
-  $("#board").innerHTML = cols.map(c => {
+  // cor de cada coluna (pela posição): destaque, fundo e borda
+  const CORES = [["#1d5fbf","#eaf1fb","#d3e0f4"],["#0f766e","#e7f4f2","#cbe6e2"],["#a4520a","#fbf1e6","#f2dfc8"],["#6b3fb5","#f1ecfa","#e0d5f3"],["#a81d5a","#fbebf2","#f3d3e1"],["#475569","#eef1f5","#dbe1e9"]];
+  $("#board").innerHTML = cols.map((c, i) => {
+    const [cor, fundo, borda] = CORES[i % CORES.length];
     const todos = atalhos.filter(a => !a.excluido && a.coluna_id === c.id).sort(porOrdem);
     const lista = q ? todos.filter(a => limpa(a.titulo + " " + a.texto).includes(q)) : todos;
-    return `<div class="col" data-col="${esc(c.id)}">
+    return `<div class="col" data-col="${esc(c.id)}" style="--c:${cor};--bgc:${fundo};--bd:${borda}">
       <div class="ch"><h2>${esc(c.nome)}<button class="ed" data-edcol="${esc(c.id)}" title="Editar coluna" aria-label="Editar coluna ${esc(c.nome)}">✎</button></h2></div>
       <div class="cb">${lista.map(a => `<div class="k" draggable="${q ? "false" : "true"}" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Copiar ${esc(a.titulo)}">
           <div class="kt"><span class="t">${esc(a.titulo)}</span><button class="ed" data-ed="${esc(a.id)}" title="Editar" aria-label="Editar ${esc(a.titulo)}">✎</button></div>
